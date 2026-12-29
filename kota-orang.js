@@ -25,7 +25,7 @@ function geo(o) {
   if (t.p.length) { const b0 = p.length / 3, k = t.p.length / 3; for (let i = 0; i < k; i++) { p.push(t.p[i * 3], t.p[i * 3 + 1], t.p[i * 3 + 2]); n.push(t.n[i * 3], t.n[i * 3 + 1], t.n[i * 3 + 2]); c.push(t.c[i * 3], t.c[i * 3 + 1], t.c[i * 3 + 2]); u.push(.25, .25); l.push(25); si.push(2, 0, 0, 0); sw.push(1, 0, 0, 0); } if (t.i && t.i.length) for (const i of t.i) ix.push(i + b0); else for (let i = 0; i < k; i++) ix.push(i + b0); }
   const G = new T.BufferGeometry(); for (const [k, a, z] of [['position', p, 3], ['normal', n, 3], ['uv', u, 2], ['color', c, 3], ['lay', l, 1], ['skinWeight', sw, 4]]) G.setAttribute(k, new T.Float32BufferAttribute(a, z)); G.setAttribute('skinIndex', new T.Uint8BufferAttribute(si, 4)); G.setIndex(ix); if (!o.hi) cache[key] = G; return G;
 }
-const PAR = [-1, 0, 13, 13, 3, 13, 5, 0, 7, 0, 9, 8, 10, 1, 11, 12, 4, 6];
+const PAR = [-1, 0, 13, 13, 3, 13, 5, 0, 7, 0, 9, 8, 10, 1, 11, 12, 4, 6, 16, 17];
 function person(o, mat) { const g = geo(o), N = J.joint[o.f ? 'f' : 'm'], b = N.map(() => new T.Bone()); N.forEach((q, i) => { const a = PAR[i]; if (a < 0) b[i].position.set(...q); else { b[a].add(b[i]); b[i].position.set(q[0] - N[a][0], q[1] - N[a][1], q[2] - N[a][2]); } }); const m = new T.SkinnedMesh(g, mat); m.add(b[0]); m.updateMatrixWorld(true); m.bind(new T.Skeleton(b)); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; const grp = new T.Group(); grp.add(m); const w = [1, .92, 1.1][o.badan || 0]; m.scale.set(w, 1, w); return { grp, m, b, o, bl: 1, lx: 0, lz: 0, py: N[0][1], z0: N[0][2], buang() { m.skeleton.dispose(); if (o.hi) g.dispose(); } }; }
 return { load, material, person, BAJU, get siap() { return !!tB; } };
 })();
