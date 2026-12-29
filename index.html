@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<title>Kota Nusantara</title>
+<meta name="claude:search" content="Kota Nusantara is a 3D open-world game set in an Indonesian seaside city, similar in genre to sandbox crime-and-driving games. The player walks, enters houses, sleeps, drives cars and motorbikes, fights, evades police, earns rupiah, follows story missions, dates characters, creates a realistic character, studies online and works remote or ride-hailing jobs. A second mode is surfing and gliding through nine regions of Indonesia. Photo-textured streets, day and night cycle.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{color-scheme:light;background:#0f6f8f;color:#fff;font:700 16px/1.4 Nunito,system-ui,sans-serif;user-select:none;-webkit-user-select:none;
+ --sun:#ffd23f;--red:#e8352b;--ink:#10263a;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#0000 60%,#04101a59 120%)}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+h1,h2,.num,.go{font-family:"Lilita One",Nunito,system-ui,sans-serif;font-weight:400;margin:0;line-height:1}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+svg{display:block;fill:currentColor}
+[hidden]{display:none!important}
+#hud{position:fixed;inset:0;pointer-events:none;padding:calc(12px + var(--t)) 16px 0;text-shadow:0 2px 0 #0a1c2c88,0 0 12px #0a1c2c55}
+#hud .row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+#score{font-size:46px}#mult{font-size:24px;color:var(--sun);min-height:26px;transform-origin:left}
+.r{display:flex;gap:8px;align-items:center;justify-content:flex-end}.r svg{width:24px;height:24px;filter:drop-shadow(0 2px 0 #0a1c2c66)}
+#lives svg{color:var(--red);stroke:#fff;stroke-width:2}#lives .off{color:#0a1c2c66;stroke:#ffffff88}
+#coins{font-size:26px}.coin{width:22px;height:22px;border-radius:50%;background:var(--sun);border:4px solid #f29b11;flex:none}
+.ic{pointer-events:auto;width:46px;height:46px;border-radius:50%;background:#10263a99;display:grid;place-items:center;flex:none}.ic svg{width:22px;height:22px;filter:none}
+#way{height:9px;border-radius:9px;background:#10263a66;margin-top:8px;overflow:hidden}#way i{display:block;height:100%;width:0;background:var(--sun);border-radius:9px}
+#next{font-size:14px;text-align:right;margin-top:3px}
+#say{position:fixed;left:16px;right:16px;top:24%;text-align:center;pointer-events:none;text-shadow:0 3px 0 #0a1c2c88,0 0 18px #0a1c2c66;opacity:0;transition:opacity .25s,transform .25s;transform:translateY(12px)}
+#say.on{opacity:1;transform:none}#say h2{font-size:clamp(32px,10vw,54px)}#say p{margin:6px 0 0;font-size:17px}
+#pop{position:fixed;left:0;right:0;top:41%;text-align:center;font-size:30px;color:var(--sun);pointer-events:none;opacity:0;text-shadow:0 3px 0 #0a1c2c99}
+#pop.on{animation:pop .9s ease-out}@keyframes pop{0%{opacity:0;transform:scale(.5)}18%{opacity:1;transform:scale(1.15)}60%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-34px)}}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none}
+.scr{position:fixed;inset:0;display:flex;flex-direction:column;pointer-events:none}.scr>*{pointer-events:auto}
+#menu{justify-content:space-between}
+#menu header{padding:calc(26px + var(--t)) 20px 60px;text-align:center;background:linear-gradient(#0a2438b0,#0a243800);pointer-events:none}
+#menu h1{font-size:clamp(46px,14vw,84px);line-height:.92;text-shadow:0 4px 0 var(--red),0 8px 22px #0a1c2c88}
+#menu header p{margin:12px auto 0;max-width:34ch;font-size:17px;text-shadow:0 1px 8px #0a1c2c}
+.dock{background:var(--ink);padding:18px 0 calc(18px + var(--b));border-radius:26px 26px 0 0}
+.wrap{max-width:760px;margin:auto;padding:0 16px}
+#info{min-height:76px}#info h2{font-size:28px}#info p{margin:5px 0 0;font-size:15px;color:#d5e3ec}
+#regs{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:12px 16px;scrollbar-width:none;max-width:792px;margin:auto}#regs::-webkit-scrollbar{display:none}
+#regs button{flex:none;width:92px;height:74px;border-radius:16px;scroll-snap-align:center;display:flex;align-items:flex-end;padding:8px;font-size:13px;line-height:1.1;text-align:left;position:relative;overflow:hidden;text-shadow:0 1px 4px #000a,0 0 2px #0008}
+#regs button[aria-pressed=true]{box-shadow:0 0 0 4px var(--ink) inset,0 0 0 4px var(--sun)}
+#regs svg{position:absolute;right:7px;top:7px;width:18px;height:18px;color:#fff;background:var(--red);border-radius:50%;padding:3px}
+#regs{scroll-padding:16px}
+.bar{display:flex;gap:12px;align-items:center}
+.go{flex:1;min-height:60px;border-radius:20px;background:var(--red);font-size:27px;box-shadow:0 5px 0 #9c1c15}.go:active{transform:translateY(4px);box-shadow:0 1px 0 #9c1c15}.go:disabled{background:#4d6475;box-shadow:0 5px 0 #33485a;cursor:wait}
+#boards{display:flex;gap:8px}#boards button{width:44px;height:60px;border-radius:22px;border:3px solid #ffffff55;background-size:cover;position:relative}
+#boards button[aria-pressed=true]{border-color:var(--sun)}#boards button span{position:absolute;inset:0;display:grid;place-items:center;border-radius:20px;background:#10263acc;font-size:13px;color:var(--sun)}
+.mid{align-items:center;justify-content:center;background:#0a2438a8;padding:20px}
+.card{background:var(--ink);border-radius:26px;padding:26px 22px;width:min(400px,100%);text-align:center;display:grid;gap:14px}
+.card h2{font-size:38px}.card .big{font-size:68px;color:var(--sun)}.card p{margin:0;color:#d5e3ec}.card .go{width:100%}
+.alt{min-height:50px;border-radius:18px;background:#24435c;font-size:17px}
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.trio b{display:block;font:400 23px "Lilita One",Nunito,system-ui,sans-serif;white-space:nowrap}.trio span{font-size:13px;color:#d5e3ec}
+@media(max-height:620px){#menu header{padding-top:12px;padding-bottom:16px}#menu header p{display:none}#menu h1{font-size:44px}#info{min-height:0}#info p{font-size:14px}.dock{padding-top:10px;padding-bottom:10px}.go{min-height:50px}#boards button{height:50px}#regs button{height:56px}}
+@media(min-width:800px){#menu h1 br{display:none}}
+.kt{width:100%;background:var(--sun);color:#10263a;box-shadow:0 5px 0 #b98a10}
+#kota{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 3px #000a}#kota button{pointer-events:auto}
+#atas{display:flex;justify-content:space-between;gap:12px;padding:calc(12px + var(--t)) 14px 0}#peta{width:118px;height:118px;border-radius:50%;box-shadow:0 0 0 3px #fff,0 4px 14px #0008;display:block}
+.ka{text-align:right;display:grid;gap:5px;justify-items:end;align-content:start}#uang{font-size:25px}#bint{color:var(--sun);font-size:22px;letter-spacing:2px;line-height:1;min-height:0}.bar2{width:128px;height:9px;border-radius:9px;background:#0a1c2c99;overflow:hidden}.bar2 i{display:block;height:100%}#hp{background:var(--red)}#en{background:#37b6e9}#jam{font-size:14px}
+#tuju{margin:12px 14px 0;font-size:15px;max-width:30ch;padding:7px 12px;border-radius:12px;background:#10263acc;width:fit-content}
+#kabar{position:absolute;left:16px;right:16px;top:34%;text-align:center;font-size:18px;opacity:0;transition:opacity .2s}#kabar.on{opacity:1}
+#joy{position:absolute;left:22px;bottom:calc(26px + var(--b));width:120px;height:120px;border-radius:50%;border:3px solid #ffffff77;background:#10263a44;display:grid;place-items:center}#joy i{width:52px;height:52px;border-radius:50%;background:#ffffffcc}@media(pointer:fine){#joy{display:none}}
+#tmb{position:absolute;right:14px;bottom:calc(22px + var(--b));display:grid;grid-template-columns:76px 76px;gap:10px;justify-items:center;align-items:center}#tmb button{width:74px;height:74px;border-radius:50%;background:#10263ab8;border:3px solid #ffffff88;font-size:14px;line-height:1.1;font-weight:900;touch-action:none}#tmb button.on{background:#ffffff55}#bAksi.siap{background:var(--sun)!important;color:#10263a;text-shadow:none;border-color:#fff!important}
+#kmh{position:absolute;right:20px;bottom:calc(196px + var(--b));font-size:26px}#sakit{position:absolute;inset:0;box-shadow:inset 0 0 90px 30px #d5262b;opacity:0;transition:opacity .25s}
+#gelap{position:fixed;inset:0;background:#081420;display:grid;place-content:center;text-align:center;gap:8px;opacity:0;pointer-events:none;transition:opacity .33s;padding:20px}#gelap.on{opacity:1}#gelap h2{font-size:42px}
+#obrol{position:absolute;left:12px;right:12px;bottom:calc(14px + var(--b));margin:auto;max-width:560px;background:var(--ink);border-radius:22px;padding:18px;pointer-events:auto;text-shadow:none}#on{font:400 23px "Lilita One",Nunito,sans-serif;color:var(--sun)}#ot{margin:6px 0 14px;font-size:17px}#op{display:grid;gap:8px}#op button,#isi>button,.br button{min-height:46px;border-radius:14px;background:#24435c;font-size:16px;padding:8px 14px;text-align:left}#op button:disabled,.br button:disabled{opacity:.45}
+#hape{position:fixed;inset:0;background:#0a1c2c99;display:grid;place-items:center;padding:16px;pointer-events:auto;text-shadow:none}#hape>div{width:min(420px,100%);height:min(620px,100%);background:var(--ink);border-radius:30px;box-shadow:0 0 0 6px #05101a;padding:18px;display:flex;flex-direction:column;gap:12px}#hape header{display:flex;justify-content:space-between;align-items:center}#hpx{width:44px;height:44px;border-radius:50%;background:#24435c;font-size:20px}#tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#tabs button{min-height:44px;border-radius:12px;background:#1a344a;font-size:15px}#tabs button[aria-pressed=true]{background:var(--sun);color:#10263a}
+#isi{overflow:auto;display:grid;gap:10px;align-content:start;flex:1}#isi p,#isi span{color:#c9d8e2;font-size:14px;margin:0}#isi h3{margin:0;font-size:17px}#isi ol{margin:0;padding:0;list-style:none;display:grid;gap:4px}#isi li{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:10px;background:#1a344a;opacity:.6}#isi li.kini{opacity:1;background:#2c5273}#isi li.ok{opacity:.85}.or,.br{background:#1a344a;border-radius:14px;padding:12px;display:grid;gap:5px}.or i{height:10px;border-radius:9px;background:#0a1c2c;overflow:hidden}.or u{display:block;height:100%;background:#ff6fa3}.br{grid-template-columns:minmax(0,1fr) auto;align-items:center}.br span{grid-row:2}.br button{grid-row:1/3;grid-column:2}
+.dandan #atas,.dandan #tuju,.dandan #joy,.dandan #tmb,.dandan #kmh{visibility:hidden}
+#rupa{position:absolute;left:0;right:0;bottom:0;height:52%;background:var(--ink);border-radius:26px 26px 0 0;padding:14px 16px calc(12px + var(--b));display:flex;flex-direction:column;gap:10px;pointer-events:auto;text-shadow:none}#rupa header{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;font-size:15px}#nama{min-height:44px;width:100%;border-radius:12px;border:2px solid #3b5f7c;background:#0a1c2c;color:#fff;font:inherit;font-size:17px;padding:4px 12px;pointer-events:auto}#nama:focus{outline:3px solid var(--sun)}
+#rupaisi{overflow:auto;flex:1;display:grid;gap:12px;align-content:start}#rupa fieldset{border:0;margin:0;padding:0;min-width:0}#rupa legend{font-size:14px;color:#c9d8e2;padding:0 0 5px}#rupa fieldset div{display:flex;flex-wrap:wrap;gap:8px}#rupa fieldset button{min-height:44px;padding:4px 14px;border-radius:12px;background:#24435c;font-size:15px}#rupa fieldset .wr{width:44px;padding:0;border-radius:50%;background:var(--w);box-shadow:inset 0 0 0 2px #ffffff55}#rupa fieldset button[aria-pressed=true]{background:var(--sun);color:#10263a}#rupa fieldset .wr[aria-pressed=true]{background:var(--w);box-shadow:0 0 0 3px var(--ink),0 0 0 6px var(--sun)}#rupa fieldset div:has(.wr){padding:6px}
+#rupa footer{display:grid;grid-template-columns:1fr 2fr;gap:10px}#rupa footer button{min-height:50px;border-radius:15px;font-size:18px;font-weight:900;background:#24435c}#rupa #jadi{background:var(--red)}
+#laptop{position:fixed;inset:0;background:#0a1c2ccc;display:grid;place-items:center;padding:14px;pointer-events:auto;text-shadow:none}#laptop>div{width:min(560px,100%);max-height:100%;overflow:auto;background:#f4f8fb;color:#12283a;border-radius:20px;box-shadow:0 0 0 8px #22272c}#logo{width:40px;height:40px;flex:none}#laptop header b{flex:1}#laptop header{display:flex;gap:12px;align-items:center;background:#0b7cc9;color:#fff;padding:12px 12px 12px 18px;font-size:20px;border-bottom:5px solid #f7a11a}#lapx{width:44px;height:44px;border-radius:50%;background:#075f9c;color:#fff;font-size:19px}#lapisi{padding:18px;display:grid;gap:10px}#lapisi h3{margin:0;font-size:21px;line-height:1.25}#lapisi p{margin:0;font-size:16px}#lapisi button{min-height:50px;border-radius:13px;background:#0b6fb5;color:#fff;font-size:16px;font-weight:800;padding:8px 14px;text-align:left}#lapisi button:disabled{background:#c4d3de;color:#3b5265}#lapisi .benar:disabled{background:#1d7f49;color:#fff}#lapisi .salah:disabled{background:#b8322a;color:#fff}.maju{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}.maju i{height:12px;border-radius:6px;background:#c4d3de}.maju .ok{background:#f7a11a}#laptop small{display:block;padding:0 18px 16px;color:#4b6173;font-size:13px}
+@media(min-aspect-ratio:9/10){#rupa{left:auto;top:0;height:auto;width:min(400px,50%);border-radius:26px 0 0 26px}}
+#kabar{z-index:3}@media(max-height:620px){.kt{min-height:46px}#peta{width:92px;height:92px}}
+#tabs{display:flex!important;flex-wrap:nowrap;gap:6px}#tabs button{flex:1 1 auto;padding:0 4px;font-size:14px}#isi button[data-l]{height:auto;min-height:56px;padding:8px 14px;line-height:1.35;text-align:left}#isi button[data-l][aria-pressed=true]{background:#ffd23f;color:#10263a}
+</style></head><body>
+<canvas id="c" aria-label="Arena permainan"></canvas><div id="vig"></div>
+<div id="hud" hidden>
+ <div class="row"><div><div id="score" class="num">0</div><div id="mult" class="num"></div></div>
+ <div><div class="r"><div class="r" id="lives"></div><button class="ic" id="snd" aria-label="Suara"></button><button class="ic" id="pause" aria-label="Jeda"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="6" height="18" rx="2"/><rect x="14" y="3" width="6" height="18" rx="2"/></svg></button></div>
+ <div class="r" style="margin-top:8px"><i class="coin"></i><span id="coins" class="num">0</span></div></div></div>
+ <div id="way"><i></i></div><div id="next"></div>
+</div>
+<div id="say" role="status"><h2></h2><p></p></div><div id="pop" class="num"></div>
+<div class="scr" id="menu">
+ <header><h1>Kota<br> Nusantara</h1><p>Hidup bebas di kota tepi laut, atau berselancar dari Toba sampai Raja Ampat.</p></header>
+ <div class="dock"><div class="wrap" id="info"><h2></h2><p></p></div>
+ <div class="wrap" style="padding-top:12px"><button class="go kt" id="kotaGo" disabled>Jelajah kota</button></div>
+ <div id="regs" role="group" aria-label="Pilih wilayah"></div>
+ <div class="wrap bar"><div id="boards" role="group" aria-label="Pilih papan"></div><button class="go" id="play" disabled>Memuat…</button></div></div>
+</div>
+<div class="scr mid" id="paused" hidden><div class="card"><h2>Jeda</h2><p>Geser untuk belok. Di udara, tahan untuk melayang dan lepas untuk menukik. Usap cepat ke atas untuk lompat atau salto.</p><p>Papan ketik: panah untuk belok, spasi untuk melayang, panah atas untuk salto.</p><button class="go" id="resume">Lanjut</button><button class="alt" id="quit">Ke menu</button></div></div>
+<div class="scr mid" id="over" hidden><div class="card"><h2 id="oh">Kecebur!</h2><div class="num big" id="os">0</div><p id="ob"></p><div class="trio"><div><b id="od"></b><span>Jarak</span></div><div><b id="oc"></b><span>Koin</span></div><div><b id="or"></b><span>Wilayah</span></div></div><button class="go" id="again">Main lagi</button><button class="alt" id="home">Ganti wilayah</button></div></div>
+<div id="kota" hidden>
+ <div id="sakit"></div>
+ <div id="atas"><canvas id="peta" width="236" height="236" aria-label="Peta kecil"></canvas><div class="ka"><div id="uang" class="num"></div><div id="bint" aria-label="Tingkat dicari polisi"></div><div class="bar2" title="Kesehatan"><i id="hp"></i></div><div class="bar2"><i id="en"></i></div><div id="jam"></div><button class="ic" id="bHp" aria-label="Buka HP"><svg viewBox="0 0 24 24"><path d="M7 1h10a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2zm0 4v13h10V5z"/></svg></button></div></div>
+ <div id="tuju"></div><div id="kabar" role="status"></div><div id="kmh" class="num" hidden></div>
+ <div id="joy"><i></i></div><div id="tmb"><span></span><button id="bLari">Lari</button><button id="bPukul">Pukul</button><button id="bAksi">Aksi</button></div>
+ <div id="obrol" hidden role="dialog" aria-labelledby="on"><div id="on"></div><p id="ot"></p><div id="op"></div></div>
+ <div id="hape" hidden role="dialog" aria-label="HP"><div><header><h2>HP</h2><button id="hpx" aria-label="Tutup">✕</button></header><div id="tabs"></div><div id="isi"></div></div></div>
+ <div id="rupa" hidden role="dialog" aria-label="Buat karakter"><header><label for="nama">Nama karaktermu</label><input id="nama" maxlength="16" autocomplete="off" placeholder="Tulis nama"></header><div id="rupaisi"></div><footer><button id="acak">Acak</button><button id="jadi">Selesai</button></footer></div>
+ <div id="laptop" hidden role="dialog" aria-label="Laptop"><div><header><svg id="logo" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#fff"/><path d="M24 11 6 19l18 8 18-8z" fill="#0b6fb5"/><path d="M13 24v8c6 5 16 5 22 0v-8l-11 5z" fill="#f7a11a"/><path d="M39 20v11" stroke="#0b6fb5" stroke-width="2.4" stroke-linecap="round"/></svg><b>BINUS Online</b><button id="lapx" aria-label="Tutup laptop">✕</button></header><div id="lapisi"></div><small>Simulasi di dalam game. Bukan situs resmi BINUS.</small></div></div>
+ <div id="gelap"><h2></h2><p></p></div>
+</div>
+<div id="flash"></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="world.js"></script>
+<script src="kota-dunia.js"></script>
+<script src="kota-kuliah.js"></script>
+<script src="kota-orang.js"></script>
+<script src="musik.js"></script>
+<script src="kota.js"></script>
+<script src="game.js"></script>
+</body></html>
