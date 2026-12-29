@@ -2,7 +2,7 @@ from mhlib import *
 from PIL import Image,ImageFilter
 from concurrent.futures import ThreadPoolExecutor
 import os
-NB=13380;OUT='../game/'
+NB=13380;OUT=os.environ.get('OUT','../')
 mac='macrodetails/'
 def body(g,race,extra={}):
     d={mac+f'universal-{g}-young-averagemuscle-minweight':.32 if g=='female' else .12,'breast/breast-point-decr':.8 if g=='female' else 0,mac+f'proportions/{g}-young-averagemuscle-averageweight-idealproportions':.7 if g=='female' else .45}
@@ -24,15 +24,18 @@ MAP={}
 for n in BN:
     b=n.split('.')[0];s=0 if n.endswith('.L') else 1
     if b in('root','spine05','spine04') or b.startswith('pelvis'):k=0
-    elif b in('spine03','spine02','spine01','neck01','clavicle','shoulder01','breast'):k=1
+    elif b=='spine03':k=1
+    elif b in('spine02','spine01','neck01','clavicle','shoulder01','breast'):k=13
     elif b.startswith('upperarm'):k=3+2*s
-    elif b.startswith(('lowerarm','wrist','finger','metacarpal')):k=4+2*s
+    elif b.startswith('lowerarm'):k=4+2*s
+    elif b.startswith(('wrist','finger','metacarpal')):k=16+s
     elif b.startswith('upperleg'):k=7+2*s
     elif b.startswith('lowerleg'):k=8+2*s
-    elif b.startswith(('foot','toe')):k=11+s
+    elif b.startswith('foot'):k=11+s
+    elif b.startswith('toe'):k=14+s
     else:k=2
     MAP[n]=k
-W11=np.zeros((len(BN),13));
+W11=np.zeros((len(BN),18));
 for i,n in enumerate(BN):W11[i,MAP[n]]=1
 blob=bytearray();H={'mesh':{},'joint':{}}
 def add(a):
@@ -50,13 +53,13 @@ for g,S in(('male',1.71),('female',1.60)):
     tf=lambda v,y0=y0,sc=sc,cz=cz:(v-np.array([0,y0,cz]))*sc
     def J(n,t='head'):
         m=GM[n];j=joint(p0,n+'____'+t);return tf((m@np.append(j,1))[:3]).round(4).tolist()
-    H['joint'][g[0]]=[J('spine05'),J('spine03'),J('neck02'),J('upperarm01.L'),J('lowerarm01.L'),J('upperarm01.R'),J('lowerarm01.R'),J('upperleg01.L'),J('lowerleg01.L'),J('upperleg01.R'),J('lowerleg01.R'),J('foot.L'),J('foot.R')]
+    H['joint'][g[0]]=[J('spine05'),J('spine03'),J('neck02'),J('upperarm01.L'),J('lowerarm01.L'),J('upperarm01.R'),J('lowerarm01.R'),J('upperleg01.L'),J('lowerleg01.L'),J('upperleg01.R'),J('lowerleg01.R'),J('foot.L'),J('foot.R'),J('spine02'),J('toe2-1.L'),J('toe2-1.R'),J('wrist.L'),J('wrist.R')]
     H['joint'][g[0]+'e']=J('eye.L');H['joint'][g[0]+'t']=J('head','tail');H['joint'][g[0]+'a']=J('foot.L');G[g[0]]=dict(P=V,Mx=Mx,tf=tf,p0=p0)
     print(g,H['joint'][g[0]],H['joint'][g[0]+'e'])
 def emit(name,T,U,uvs,wm,posf,lay,gs,uvx=(1,1,0,0),reg=None,nv=1,mask=None):
     key=T.reshape(-1).astype(np.int64)*100000+U.reshape(-1);u,inv=np.unique(key,return_inverse=True);vi=(u//100000).astype(int);ti=(u%100000).astype(int)
     _,weld=np.unique(vi,return_inverse=True);assert len(u)<65536
-    w=wm[vi]@W11 if wm.shape[1]!=13 else wm[vi];ix=np.argsort(-w,1)[:,:4];wv=np.take_along_axis(w,ix,1);wv/=np.maximum(wv.sum(1,keepdims=True),1e-9);wq=np.round(wv*255).astype(int);wq[:,0]+=255-wq.sum(1)
+    w=wm[vi]@W11 if wm.shape[1]!=18 else wm[vi];ix=np.argsort(-w,1)[:,:4];wv=np.take_along_axis(w,ix,1);wv/=np.maximum(wv.sum(1,keepdims=True),1e-9);wq=np.round(wv*255).astype(int);wq[:,0]+=255-wq.sum(1)
     uv=uvs[ti]*np.array(uvx[:2])+np.array(uvx[2:]);uv=np.stack([uv[:,0]%1.0001,uv[:,1]%1.0001],1)
     m={'n':len(u),'lay':lay,'uv':add(np.round(uv*65535).clip(0,65535).astype(np.uint16)),'idx':add(inv.astype(np.uint16)),'weld':add(weld.astype(np.uint16)),'bi':add(ix.astype(np.uint8)),'bw':add(wq.astype(np.uint8)),'pos':{}}
     if reg is not None:m['reg']=add(reg[vi].astype(np.uint8))
@@ -98,8 +101,8 @@ keep=np.zeros(len(P0),bool);keep[:NB]=True;T,U=tris(B,keep);buv=B['uvs'].reshape
 bpos={g:[G[g]['tf'](skin(v,WM,G[g]['Mx'])) for v in G[g]['P']] for g in 'mf'}
 inner=np.isin(B['regions'],[]) 
 vi,_=emit('badan',T,U,buv,WM,lambda g,k:bpos[g][k],0,'mf',nv=5);lo={}
-OF=[('kaos_m','outfit_male_casualsuit06',0,'m'),('kaos_f','outfit_female_casualsuit01',1,'f'),('panjang','outfit_male_casualsuit02',2,'mf'),('kemeja','outfit_male_casualsuit03',3,'mf'),('jaket','outfit_male_casualsuit05',4,'mf'),('santai','outfit_female_casualsuit02',5,'f'),('jas','outfit_male_elegantsuit01',6,'m'),('kerja','outfit_male_worksuit01',7,'mf'),('rok','outfit_female_elegantsuit01',8,'f'),('gaun','outfit_toigo_halter_dress_midi',9,'f')]
-for n,f,l,gs in OF:prox(n,f,l,gs,reg=n not in('jas','kerja','gaun'))
+OF=[('kaos_m','outfit_male_casualsuit06',0,'m'),('kaos_f','outfit_female_casualsuit01',1,'f'),('panjang','outfit_male_casualsuit02',2,'mf'),('kemeja','outfit_male_casualsuit03',3,'mf'),('jaket','outfit_male_casualsuit05',4,'mf'),('santai','outfit_female_casualsuit02',5,'f'),('jas','outfit_male_elegantsuit01',6,'m'),('kerja','outfit_male_worksuit01',7,'mf'),('rok','outfit_female_elegantsuit01',8,'f'),('gaun','outfit_toigo_halter_dress_midi',9,'f'),('dress','outfit_toigo_dress_with_tiered_skirt',22,'f')]
+for n,f,l,gs in OF:prox(n,f,l,gs,reg=n not in('jas','kerja','gaun','dress'))
 prox('sneaker','shoes_shoes05',10,'mf',cut=.05);prox('pantofel','shoes_shoes01',11,'mf',cut=.05)
 for n,f,l in(('pendek','hair_short02',12),('rapi','hair_short04',13),('klimis','hair_culturalibre_hair_02',14),('keriting','hair_afro01',15),('panjang2','hair_long01',16),('kuncir','hair_ponytail01',17),('lurus','hair_culturalibre_hair_01',18),('poni','hair_toigo_blunt_bob_with_bangs',19)):prox('r_'+n,f,l,'mf')
 Q=.5
@@ -118,8 +121,8 @@ g='f';p=bpos['f'][0];jn=H['joint']['f'][2];ey=H['joint']['fe'];Tn=T
 fn=np.cross(p[Tn[:,1]]-p[Tn[:,0]],p[Tn[:,2]]-p[Tn[:,0]]);N=np.zeros_like(p)
 for k in range(3):np.add.at(N,Tn[:,k],fn)
 N/=np.maximum(np.linalg.norm(N,axis=1,keepdims=True),1e-9)
-hw=WM@W11;arm=hw[:,3:7].sum(1);NT=96;th=np.linspace(0,2*np.pi,NT,endpoint=False);dr=np.stack([np.sin(th),np.cos(th)],1)
-ok=np.zeros(len(p),bool);ok[:NB]=True;ok&=(arm<.5)&(hw[:,7:].sum(1)<.1);head=ok&(p[:,1]>jn[1]-.02);top=p[head,1].max()
+hw=WM@W11;arm=hw[:,3:7].sum(1)+hw[:,16:].sum(1);NT=96;th=np.linspace(0,2*np.pi,NT,endpoint=False);dr=np.stack([np.sin(th),np.cos(th)],1)
+ok=np.zeros(len(p),bool);ok[:NB]=True;ok&=(arm<.5)&(hw[:,7:13].sum(1)<.1);head=ok&(p[:,1]>jn[1]-.02);top=p[head,1].max()
 zc=lambda y:np.interp(y,[1.15,jn[1],ey[1],top],[jn[2]-.0,jn[2]+.005,(p[head,2].min()+p[head,2].max())/2+.0,(p[head,2].min()+p[head,2].max())/2-.01])
 cl=PJ[0][(PJ[1][:,3:7].sum(1)<.75)&(PJ[0][:,1]>1.1)]
 def rad(y,hb=.02):
@@ -159,7 +162,7 @@ for i in us:
     e_=np.sqrt((v[i,0]/rx_)**2+((v[i,1]-cy)/ry_)**2)
     if fr[i] and i not in set(b) and e_<1.42:
         zb=np.interp(np.arctan2(v[i,1]-cy,v[i,0]),an,z,period=2*np.pi);u_=ss(1.42,1.,np.array(e_));v[i,2]=min(v[i,2],zb+.012+ (v[i,2]-zb-.012)*(1-u_)) if v[i,1]>jn[1]+.02 else v[i,2]
-wh_=ss(jn[1]-.06,jn[1]+.03,v[:,1])[:,None];hwm=np.zeros((len(v),13));hwm[:,2]=wh_[:,0];hwm[:,1]=1-wh_[:,0]
+wh_=ss(jn[1]-.06,jn[1]+.03,v[:,1])[:,None];hwm=np.zeros((len(v),18));hwm[:,2]=wh_[:,0];hwm[:,13]=1-wh_[:,0]
 emit('hijab',HT,np.zeros_like(HT),np.array([[.25,.75]]),hwm,lambda g,k:v,21,'f');print('hijab',len(HT))
 js=json.dumps(H,separators=(',',':')).encode();open(OUT+'orang.json','wb').write(js);open(OUT+'orang-tubuh.json','w').write(json.dumps({'b':__import__('base64').b64encode(bytes(blob)).decode()}));print(len(js),len(blob))
 # tekstur
@@ -172,7 +175,7 @@ def logo(im,cx,cy,r):
     a=np.asarray(im).astype(float);y,x=np.mgrid[0:512,0:512]/512;m=np.hypot(x-cx,y-cy);ring=(m>r*1.05)&(m<r*1.2);t=ss(r*1.08,r*.98,m)[...,None];rs=np.random.RandomState(1);n=rs.normal(0,3,(512,512))[...,None];return Image.fromarray((a*(1-t)+(a[ring].mean(0)+n)*t).clip(0,255).astype(np.uint8))
 L=['male_casualsuit06_dye','female_casualsuit01_dye','male_casualsuit02_dye','male_casualsuit03_dye','male_casualsuit05_dye','female_casualsuit02_dye','male_elegantsuit01','male_worksuit01','female_elegantsuit01_dye','toigo_halter_dress_midi_dye','shoes05','shoes01']
 HR=['short02_dye','short04_dye','culturalibre_hair_02_dye','afro01_dye','long01_dye','ponytail01_dye','culturalibre_hair_01_dye','toigo_blunt_bob_with_bangs_dye']
-rgb=Image.new('RGB',(512,512*22),(255,255,255));al=Image.new('L',(512,512*10),255)
+rgb=Image.new('RGB',(512,512*24),(255,255,255));al=Image.new('L',(512,512*10),255)
 for i,n in enumerate(L):
     im=op('outfit_'+n+'.jpg')
     if n=='female_casualsuit01_dye':im=logo(im,.69,.232,.1)
@@ -191,5 +194,11 @@ al.paste(255,(0,8*512,512,9*512))
 for n,x,y in(('eyes_brown.png',0,0),('eyebrows_eyebrow009.png',256,0),('eyebrows_eyebrow001.png',0,256),('eyelashes_eyelashes01.png',256,256)):
     c,a=rgba(n,256);rgb.paste(c,(x,20*512+y))
     if 'eyes_' not in n:al.paste(a,(x,8*512+y))
+# dress bunga dan kemeja batik kawung
+import glob
+f=[x for x in sorted(glob.glob(TX+'outfit_toigo_dress_with_tiered_skirt*')) if 'dye' not in x and 'normal' not in x];print(f);rgb.paste(Image.open(f[0]).convert('RGB').resize((512,512),Image.LANCZOS),(0,22*512))
+g=np.asarray(op('outfit_male_casualsuit03_dye.jpg')).astype(float).mean(2)/255;y,x=np.mgrid[0:512,0:512]/512*15;u,v2=(x+y)/1.4142,(x-y)/1.4142;a,b=u%1-.5,v2%1-.5
+petal=np.minimum(((abs(a)-.25)/.2)**2+(b/.13)**2,((abs(b)-.25)/.2)**2+(a/.13)**2);bt=np.zeros((512,512,3))+[.27,.12,.06];bt[petal<1]=[.95,.83,.6];bt[petal<.35]=[.62,.3,.12];bt[(abs(a)<.045)&(abs(b)<.045)]=[.95,.83,.6]
+rgb.paste(Image.fromarray((bt*(g/g.max())[...,None]**.8*255).clip(0,255).astype(np.uint8)),(0,23*512))
 rgb.save(OUT+'orang-baju.jpg',quality=84);al.save(OUT+'orang-alfa.png',optimize=True)
 os.system('ls -la '+OUT)
