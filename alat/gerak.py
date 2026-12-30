@@ -133,8 +133,8 @@ def simpan(o,q,h,**k):
     a=np.concatenate([q.reshape(len(q),-1)*32767,h*8000],1).round().clip(-32767,32767).astype('<i2');o.append({'n':len(q),**k});return a
 if __name__=='__main__':
     B,jo,out=sys.argv[1:4];JR=np.array(json.load(open(jo))['joint']['m']);o=[];A=[]
-    for n,f,c in(('jalan1','82_11',.5),('jalan2','35_01',.5),('jalan3','07_12',.5),('joging','16_35',1),('lari','09_01',1)):
+    for n,f,c in(('jalan1','82_11',.5),('jalan2','35_01',.5),('jalan3','07_12',.5),('joging','16_35',1),('lari','09_01',1),('santai1','07_04',.5),('santai2','08_01',.5),('santai3','82_12',.5),('tegap2','05_01',.5)):
         q,h,v,d,k,O=gait(f'{B}/{f}.bvh',cermin=c);q=tegak(q);sk=panjang_kaki()/panjang_kaki(O=O);y=tinggi(q,h,'lari' if n in('joging','lari') else 'jalan',sk);A.append(simpan(o,q,y,id=n,v=round(v*sk,3),l=round(v*d*sk,3)));print(n,k,'kec %.2f langkah %.2f'%(v*sk,v*d*sk),'panggul',y[:,1].round(3)[::4])
-    for n,f,a,b in(('diam1','15_04',92.4,98.4),('diam2','40_10',38.6,43.6),('bicara','80_48',1.0,8.8),('joget2','15_04',109.0,114.6),('joget3','15_04',117.0,123.),('joget4','15_04',132.6,139.2)):
+    for n,f,a,b in(('diam1','15_04',92.4,98.4),('diam3','77_02',2.,8.),('diam2','40_10',38.6,43.6),('bicara','80_48',1.0,8.8),('joget2','15_04',109.0,114.6),('joget3','15_04',117.0,123.),('joget4','15_04',132.6,139.2)):
         q,h,d,O,e=putaran(f'{B}/{f}.bvh',a,b);q=tegak(q,.6 if 'joget' in n else 1.);sk=panjang_kaki()/panjang_kaki(O=O);y=tinggi(q,h,'lari' if 'joget' in n else 'jalan',sk);A.append(simpan(o,q,y,id=n,d=round(d,2)));print(n,'%.2f dtk'%d,'beda',e,'panggul',y[:,1].min().round(3),y[:,1].max().round(3))
     D=np.concatenate(A);json.dump({'klip':o,'b':base64.b64encode(D.tobytes()).decode()},open(out,'w'),separators=(',',':'));print(D.shape,len(open(out).read()))

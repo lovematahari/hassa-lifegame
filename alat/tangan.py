@@ -1,6 +1,7 @@
-import json,base64,numpy as np,heapq,subprocess
-def buka(f):return json.loads(subprocess.run(['git','show','9e4fd82:'+f],capture_output=True).stdout)
-J=buka('orang.json');B=bytearray(base64.b64decode(buka('orang-tubuh.json')['b']))
+"""Jari dan pergelangan yang luwes. Pakai: python3 tangan.py FOLDER_HASIL_BAKE FOLDER_KELUAR"""
+import json,base64,sys,numpy as np,heapq
+MS,KL=sys.argv[1:3]
+J=json.load(open(MS+'/orang.json'));B=bytearray(base64.b64decode(json.load(open(MS+'/orang-tubuh.json'))['b']))
 def A(t,a):return np.frombuffer(B,t,a[1],a[0])
 nz=lambda v:v/np.linalg.norm(v)
 ss=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
@@ -90,4 +91,4 @@ for n,m in J['mesh'].items(): # pergelangan: peralihan halus dari lengan bawah k
     B[m['bi'][0]:m['bi'][0]+bi.size]=bi.tobytes();B[m['bw'][0]:m['bw'][0]+bw.size]=bw.astype('u1').tobytes()
 for g in('m','f'):
     k=np.mean(KN[g],0).round(4).tolist();print(g,k,len(J['joint'][g]));J['joint'][g]=J['joint'][g][:18]+[k,[-k[0],k[1],k[2]]]
-json.dump(J,open('orang.json','w'),separators=(',',':'));json.dump({'b':base64.b64encode(bytes(B)).decode()},open('orang-tubuh.json','w'),separators=(',',':'))
+json.dump(J,open(KL+'/orang.json','w'),separators=(',',':'));json.dump({'b':base64.b64encode(bytes(B)).decode()},open(KL+'/orang-tubuh.json','w'),separators=(',',':'))

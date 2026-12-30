@@ -12,7 +12,7 @@ Lalu buka `http://localhost:8000`. Bisa juga dipasang di GitHub Pages dari folde
 
 ## Tombol
 
-- Jalan: WASD, lari: Shift, aksi: E, pukul: F, rem: Spasi
+- Jalan: WASD, lari: Shift, aksi: E, pukul atau pakai senjata: F, ganti senjata: Q, lompat atau rem: Spasi
 - Lambai atau sapa warga: G
 - Panjat: jalan terus ke lereng yang curam. Berenang: masuk ke air, berhenti untuk mengapung
 - HP: M, peta: N, ganti radio di kendaraan: R, lihat muka: V, zoom: roda tetikus, + dan -
@@ -36,6 +36,10 @@ Buka HP, pilih Online, buat ruang, lalu kirim kodenya ke teman. Sambungannya lan
 - `kota-gunung.js`, `kota-alam.js`: gunung, pendakian, berenang, dan reaksi warga
 - `kota-pacar.js`: pacar pilihan pemain
 - `kota-obrolan.js`: semua percakapan, misi, kencan, dan acara nikahan
+- `kota-cerita.js`: lanjutan percakapan yang mengikuti jawaban dan ingatan tokoh
+- `kota-dagang.js`: gerobak bakso, sate pikul, warung, toko perkakas, dan Rumah Hassa
+- `kota-tubuh.js`, `kota-mobil.js`: lompat, jatuh, terguling, buka pintu, dan menarik pengemudi
+- `kota-senjata.js`, `kota-cuaca.js`: senjata, musim hujan, dan petir
 - `kota-online.js`: main bareng lewat kode ruang (PeerJS)
 - `kota-orang.js`, `orang*`: karakter
 - `kota-gerak.js`, `gerak.json`: gerakan karakter
