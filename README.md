@@ -22,11 +22,18 @@ Lalu buka `http://localhost:8000`. Bisa juga dipasang di GitHub Pages dari folde
 
 - Gerbang barat kota menuju basecamp Gunung Nusa: tiga pos, puncak, pemandu, pendaki yang bisa diajak bicara, sewa motor trail dan jip
 - Laut bisa direnangi sampai pulau kecil dan garis pelampung. Naik ke dermaga dengan tombol aksi
-- Pacar pilihan: buka HP, Hati, lalu Buat pacar pilihanmu. Gender, wajah, nama, dan sifatnya bebas. Bisa dijemput, diajak kencan, dan diajak ke kost
+- Pacar pilihan: buka HP, Kontak, lalu Buat pacar pilihanmu. Gender, wajah, nama, dan sifatnya bebas. Bisa dijemput, diajak kencan, dan diajak ke kost
+
+## Misi dan Distrik Timur
+
+- 16 bab cerita utama, 40 misi warga dari 12 tokoh, dan pekerjaan acak tanpa batas. Semuanya ada di HP, aplikasi Misi dan Kerja
+- Tokoh yang punya misi diberi tanda kuning di atas kepala dan titik kuning di peta
+- Distrik Timur: Candi Nusa, Masjid Agung, Taman Danau, SMA, stadion, Pasar Rakyat, SPBU, Pasar Malam, pelabuhan, dan stasiun
+- Bisa naik bianglala, masuk rumah hantu, adu penalti di stadion, dan naik kereta ke bagian kota lain
 
 ## Main bareng
 
-Buka HP, pilih Online, buat ruang, lalu kirim kodenya ke teman. Sambungannya langsung antarpemain dengan bantuan server umum PeerJS. Warga dan lalu lintas tidak disamakan antarpemain. Fitur pacaran online khusus 18 tahun ke atas dan selalu perlu persetujuan.
+Buka HP, pilih Bareng, buat ruang, lalu kirim kodenya ke teman. Sambungannya langsung antarpemain dengan bantuan server umum PeerJS. Warga dan lalu lintas tidak disamakan antarpemain. Fitur pacaran online khusus 18 tahun ke atas dan selalu perlu persetujuan.
 
 ## Isi
 
@@ -37,6 +44,9 @@ Buka HP, pilih Online, buat ruang, lalu kirim kodenya ke teman. Sambungannya lan
 - `kota-pacar.js`: pacar pilihan pemain
 - `kota-obrolan.js`: semua percakapan, misi, kencan, dan acara nikahan
 - `kota-cerita.js`: lanjutan percakapan yang mengikuti jawaban dan ingatan tokoh
+- `kota-timur.js`: bangunan dan wahana Distrik Timur
+- `kota-misi.js`: lanjutan cerita, misi warga, dan pekerjaan acak
+- `kota-hp.js`: tampilan ponsel dan kamera
 - `kota-dagang.js`: gerobak bakso, sate pikul, warung, toko perkakas, dan Rumah Hassa
 - `kota-tubuh.js`, `kota-mobil.js`: lompat, jatuh, terguling, buka pintu, dan menarik pengemudi
 - `kota-senjata.js`, `kota-cuaca.js`: senjata, musim hujan, dan petir
