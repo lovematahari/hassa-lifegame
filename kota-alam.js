@@ -1,7 +1,7 @@
 /* Kehidupan di luar rutinitas kota: warga yang bereaksi, bantuan kecil, pendakian, dan perenang. */
 function KotaAlam(A) {
 const { D, K, P, $, pl, peds, veh, view, talk, bincang, toast, fade, rp, hud, save, mk, npc, drop, sfx, gy, cam, hyp, pick, wrap, X, C } = A, O = Obrolan, N = KotaGunung, T = THREE, PI = Math.PI, rnd = Math.random, { clamp, lerp, ss } = World;
-const AIR = -.55, DALAM = AIR - 1.05, renangDi = (x, z) => z > 157 && x < 500 && gy(x, z) < DALAM, diGunung = (o = pl) => o.x < -185 && o.z < 157;
+const AIR = -.55, DALAM = AIR - 1.05, renangDi = (x, z) => z > 157 && x < 700 && gy(x, z) < DALAM, diGunung = (o = pl) => o.x < -185 && o.z < 157;
 let tugas = null; // { txt, p: [x, z], r, on, t, jenis }
 
 /* ---- balon ucapan ---- */
@@ -46,7 +46,7 @@ let tasG = []; function ransel(p, i) { const g = tasG[i % 3] ||= (() => { const 
 const JL = N.jalur, orangG = [], IA = 34;
 function pasang() { // dipanggil sekali saat kota dibangun
   const B = N.BASE; npc('slamet', B.x - 4, B.z - 5.6, 0); for (let i = 0; i < 10; i++) { const p = mk(BAJU[i % BAJU.length], 'alam'); ransel(p, i); Object.assign(p, { nama: pick(p.q.o.f ? ['Nila', 'Sekar', 'Puspa', 'Tari'] : ['Gilang', 'Bayu', 'Rizky', 'Tegar']), pendaki: 1, st: 'daki', s: IA + (i + .5) / 10 * (JL.length - IA - 4), arah: i % 3 ? 1 : -1, sisi: (rnd() - .5) * 1.6, gait: 1 + rnd() * .4 }); tempat(p); orangG.push(p); }
-  for (let i = 0; i < 5; i++) { const p = mk({ ...A.MUDA[i % A.MUDA.length], ...(A.MUDA[i % A.MUDA.length].f ? { baju: 'santai' } : { baju: 'kaos' }) }, 'alam'); Object.assign(p, { nama: pick(p.q.o.f ? ['Nadia', 'Vira', 'Ocha'] : ['Rian', 'Faisal', 'Komang']), st: 'renang', cx: [-34, -14, 14, 30, 52][i], cz: 206 + i % 3 * 5, ra: 5 + i % 2 * 3, a: rnd() * 6 }); p.x = p.cx; p.z = p.cz; }
+  for (let i = 0; i < 5; i++) { const p = mk({ ...A.MUDA[i % A.MUDA.length], ...(A.MUDA[i % A.MUDA.length].f ? { baju: A.MUDA[i % A.MUDA.length].style == 'hijab' ? 'panjang' : i % 2 ? 'bikini' : 'terusan' } : { baju: 'renang' }) }, 'alam'); Object.assign(p, { nama: pick(p.q.o.f ? ['Nadia', 'Vira', 'Ocha'] : ['Rian', 'Faisal', 'Komang']), st: 'renang', cx: [-34, -14, 14, 30, 52][i], cz: 206 + i % 3 * 5, ra: 5 + i % 2 * 3, a: rnd() * 6 }); p.x = p.cx; p.z = p.cz; }
   const p2 = N.POS[1]; A.grup('Pendaki Pos 2', p2.x, p2.z, 5, { duduk: 1, r: 1.9, api: 1 }); const g = A.GRUP[A.GRUP.length - 1]; g.orang.forEach((p, i) => { p.kind = 'alam'; p.pendaki = 1; });
   slot(); }
 function tempat(p) { const i = clamp(p.s | 0, IA, JL.length - 2), f = p.s - i, a = JL[i], b = JL[i + 1], l = hyp(b[0] - a[0], b[1] - a[1]) || 1; p.x = lerp(a[0], b[0], f) - (b[1] - a[1]) / l * p.sisi; p.z = lerp(a[1], b[1], f) + (b[0] - a[0]) / l * p.sisi; }

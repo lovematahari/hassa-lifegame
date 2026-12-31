@@ -100,6 +100,16 @@ svg{display:block;fill:currentColor}
 .jamw{display:grid;padding:4px 8px}.jamw b{font-size:58px;line-height:1.05;font-weight:500;letter-spacing:-2px}#isi .jamw span{color:#fff;font-size:15px}
 #isi .wid{background:var(--bg);color:#1a1c20;border-radius:26px;text-shadow:none;display:grid;gap:2px;padding:14px 18px}.wid b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mlm #isi .wid{color:#e6e7ee}
 .grid,.dockh{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 4px}.dockh{margin-top:auto!important;background:#0003;border-radius:30px;padding:10px 0}.ap{display:grid;justify-items:center;gap:5px;min-width:0}#isi .ap span{color:#fff;font-size:13px}
+#op:has(button:nth-child(9)){display:grid;grid-template-columns:1fr 1fr;gap:7px}#op:has(button:nth-child(9)) button{margin:0;padding:9px 12px;min-height:46px;font-size:14px;line-height:1.25}
+#seram{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,#0000 38%,#000000b8 100%)}#seram[hidden]{display:none}
+/* NgedateApp */
+.nt{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--k2);border-radius:22px;padding:4px}#isi .nt button{min-height:44px;border-radius:18px;font-weight:700;color:var(--t2)}#isi .nt button[aria-pressed=true]{background:#d0386b;color:#fff;box-shadow:none}
+.nf{display:flex;gap:6px}#isi .nf button{flex:1;min-height:44px;border-radius:22px;background:var(--k);font-size:14px;padding:0 4px}
+.nk{position:relative;border-radius:26px;overflow:hidden;background:#8d8f99;aspect-ratio:1/1.02;max-height:min(36vh,300px);width:100%}.nk img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}.nk>div{position:absolute;left:0;right:0;bottom:0;padding:44px 18px 14px;background:linear-gradient(#0000,#000c);color:#fff;display:grid}.nk b{font-size:25px;line-height:1.15}#isi .nk span{color:#fff}
+.nb{background:var(--k);border-radius:20px;padding:13px 16px;display:grid;gap:9px}.nb>div{display:flex;flex-wrap:wrap;gap:6px}#isi .nb i{font-style:normal;font-size:13px;background:var(--pl);color:var(--ptx);border-radius:12px;padding:4px 11px}
+.na{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:sticky;bottom:-16px;margin:0 -4px -16px;padding:14px 4px 12px;background:linear-gradient(#0000,var(--bg) 22%)}#isi .na button{min-height:56px;border-radius:28px;display:flex;align-items:center;justify-content:center;gap:9px;font-weight:700;background:var(--k2);color:var(--tx)}#isi .na button+button,#isi .nu{background:#d0386b!important;color:#fff!important}.na svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#isi .nl{display:grid;grid-template-columns:54px minmax(0,1fr);gap:12px;align-items:center;background:var(--k);padding:10px 14px;border-radius:20px}#isi .cj{background:#d0386b;color:#fff}.nl img{width:54px;height:54px;border-radius:50%;object-fit:cover;object-position:50% 20%}.nl div{display:grid}.nl span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nc{display:grid;gap:6px}.nc p{max-width:82%;margin:0!important;padding:10px 15px;border-radius:20px 20px 20px 6px;background:var(--k);color:var(--tx)!important;font-size:15px!important;justify-self:start}.nc p.s{justify-self:end;border-radius:20px 20px 6px 20px;background:#d0386b;color:#fff!important}
 @media(max-height:520px){#hape>div{width:min(680px,100%);border-radius:28px}#hps{padding-top:6px}.home #isi{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);align-content:center;gap:10px 16px}.home .jamw{grid-area:1/1}.home .wid{grid-area:2/1}.home .grid{grid-area:1/2/3/3}.home .dockh{grid-area:3/1/4/3;margin:0!important;padding:6px 0}.grid{grid-template-columns:repeat(5,1fr);gap:8px 2px}.ap i{width:44px;height:44px}.ap svg{width:22px;height:22px}.jamw b{font-size:42px}#hape nav button{height:36px}}
 @media(max-height:660px) and (min-height:521px){.jamw b{font-size:44px}.home #isi{gap:9px}.ap i{width:48px;height:48px}.grid{gap:9px 4px}}
 @media(prefers-reduced-motion:reduce){#isi.msk{animation:none}}
@@ -131,31 +141,36 @@ svg{display:block;fill:currentColor}
  <div id="petaB" hidden role="dialog" aria-label="Peta kota"><div><header><h2>Peta</h2><button id="pgunung">Lihat gunung</button><button id="phapus" hidden>Hapus tanda</button><button id="ptutup" aria-label="Tutup peta">✕</button></header><p id="pket">Ketuk tempat di peta atau pilih dari daftar untuk menandainya.</p><div id="pw"><canvas id="pbesar" width="700" height="920"></canvas><div id="plist"></div></div></div></div>
  <div id="rupa" hidden role="dialog" aria-label="Buat karakter"><header><label for="nama">Nama karaktermu</label><input id="nama" maxlength="16" autocomplete="off" placeholder="Tulis nama"></header><h3 id="rupaj" hidden></h3><div id="rupaisi"></div><footer><button id="acak">Acak</button><button id="jadi">Selesai</button></footer></div>
  <div id="laptop" hidden role="dialog" aria-label="Laptop"><div><header><svg id="logo" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#fff"/><path d="M24 11 6 19l18 8 18-8z" fill="#0b6fb5"/><path d="M13 24v8c6 5 16 5 22 0v-8l-11 5z" fill="#f7a11a"/><path d="M39 20v11" stroke="#0b6fb5" stroke-width="2.4" stroke-linecap="round"/></svg><b>BINUS Online</b><button id="lapx" aria-label="Tutup laptop">✕</button></header><div id="lapisi"></div><small>Simulasi di dalam game. Bukan situs resmi BINUS.</small></div></div>
- <div id="gelap"><h2></h2><p></p></div>
+ <div id="seram" hidden></div><div id="gelap"><h2></h2><p></p></div>
 </div>
 <div id="flash"></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script>window.VER = '2612310445'; window.aset = (u, o) => fetch(u + '?v=' + VER, o).then(r => { if (!r.ok) throw new Error(u); return r; });</script>
-<script src="world.js?v=2612310445"></script>
-<script src="kota-gunung.js?v=2612310445"></script>
-<script src="kota-dagang.js?v=2612310445"></script>
-<script src="kota-timur.js?v=2612310445"></script>
-<script src="kota-dunia.js?v=2612310445"></script>
-<script src="kota-kuliah.js?v=2612310445"></script>
-<script src="kota-orang.js?v=2612310445"></script>
-<script src="kota-gerak.js?v=2612310445"></script>
-<script src="kota-senjata.js?v=2612310445"></script>
-<script src="kota-tubuh.js?v=2612310445"></script>
-<script src="kota-mobil.js?v=2612310445"></script>
-<script src="kota-cuaca.js?v=2612310445"></script>
-<script src="musik.js?v=2612310445"></script>
-<script src="kota-obrolan.js?v=2612310445"></script>
-<script src="kota-cerita.js?v=2612310445"></script>
-<script src="kota-online.js?v=2612310445"></script>
-<script src="kota-alam.js?v=2612310445"></script>
-<script src="kota-pacar.js?v=2612310445"></script>
-<script src="kota-misi.js?v=2612310445"></script>
-<script src="kota-hp.js?v=2612310445"></script>
-<script src="kota.js?v=2612310445"></script>
-<script src="game.js?v=2612310445"></script>
+<script>window.VER = '2612310548'; window.aset = (u, o) => fetch(u + '?v=' + VER, o).then(r => { if (!r.ok) throw new Error(u); return r; });</script>
+<script src="world.js?v=2612310548"></script>
+<script src="kota-gunung.js?v=2612310548"></script>
+<script src="kota-dagang.js?v=2612310548"></script>
+<script src="kota-timur.js?v=2612310548"></script>
+<script src="kota-pusat.js?v=2612310548"></script>
+<script src="kota-dunia.js?v=2612310548"></script>
+<script src="kota-kuliah.js?v=2612310548"></script>
+<script src="kota-orang.js?v=2612310548"></script>
+<script src="kota-gerak.js?v=2612310548"></script>
+<script src="kota-senjata.js?v=2612310548"></script>
+<script src="kota-tubuh.js?v=2612310548"></script>
+<script src="kota-mobil.js?v=2612310548"></script>
+<script src="kota-cuaca.js?v=2612310548"></script>
+<script src="musik.js?v=2612310548"></script>
+<script src="kota-obrolan.js?v=2612310548"></script>
+<script src="kota-cerita.js?v=2612310548"></script>
+<script src="kota-online.js?v=2612310548"></script>
+<script src="kota-alam.js?v=2612310548"></script>
+<script src="kota-pacar.js?v=2612310548"></script>
+<script src="kota-misi2.js?v=2612310548"></script>
+<script src="kota-misi.js?v=2612310548"></script>
+<script src="kota-ngedate.js?v=2612310548"></script>
+<script src="kota-hantu.js?v=2612310548"></script>
+<script src="kota-pantai.js?v=2612310548"></script>
+<script src="kota-hp.js?v=2612310548"></script>
+<script src="kota.js?v=2612310548"></script>
+<script src="game.js?v=2612310548"></script>
 </body></html>
